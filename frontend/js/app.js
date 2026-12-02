@@ -161,7 +161,26 @@
     if(!/^[0-9٠-٩+ ]{8,}$/.test(val('#fp')))return err('اكتب رقم موبايل صحيح');if(!val('#fa'))return err('اكتب العنوان');
     const orderItems=[...state.cart].map(([key,qty])=>{const e=parseKey(key);return {item_id:e.item.id,name:e.item.name,size:e.item.sizes[e.sizeIndex]?.name||null,size_id:e.item.sizes[e.sizeIndex]?.id||null,extras:e.item.extras.filter(x=>e.extraIds.includes(x.id)).map(x=>({id:x.id,name:x.name,price:extraPrice(x,e.item.sizes[e.sizeIndex])})),unit_price:itemPrice(e.item,e.sizeIndex,e.extraIds),quantity:qty};});
     const subtotal=orderItems.reduce((s,x)=>s+x.unit_price*x.quantity,0);
-    const payload={items:orderItems,subtotal,delivery_fee:state.delivery,total:subtotal+state.delivery,customer:{name:val('#fn'),phone:val('#fp'),address:val('#fa')},notes:val('#fm'),telegram_init_data:window.Telegram?.WebApp?.initData||''};
+    const payload = {
+    items: orderItems,
+    subtotal,
+    delivery_fee: state.delivery,
+    total: subtotal + state.delivery,
+
+    customer: {
+        name: val('#fn'),
+        phone: val('#fp'),
+        address: val('#fa')
+    },
+
+    telegram_chat_id:
+        window.Telegram?.WebApp?.initDataUnsafe?.user?.id || null,
+
+    telegram_init_data:
+        window.Telegram?.WebApp?.initData || '',
+
+    notes: val('#fm')
+};
     const endpoint=String(cfg.ORDER_API_URL||'').trim();if(!endpoint){err('استقبال الطلبات غير مفعّل حاليًا.');return;}
     $('#send').disabled=true;err('');try{const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});if(!r.ok)throw new Error(`HTTP ${r.status}`);$('#done').classList.add('on');}catch(e){console.error(e);err('حصلت مشكلة في إرسال الطلب، جرّب تاني.');}finally{$('#send').disabled=false;}
   });
